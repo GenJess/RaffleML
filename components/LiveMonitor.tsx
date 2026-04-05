@@ -13,23 +13,21 @@ interface Props {
   pollInterval: number
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function JsonTree({ data, depth = 0 }: { data: unknown; depth?: number }) {
-  if (depth > 4) return <span className="text-slate-500">…</span>
-  if (data === null) return <span className="text-rose-400">null</span>
+  if (depth > 4) return <span className="text-steel">…</span>
+  if (data === null) return <span className="text-red-400">null</span>
   if (typeof data === 'boolean') return <span className="text-amber-400">{String(data)}</span>
-  if (typeof data === 'number') return <span className="text-cyan">{data}</span>
+  if (typeof data === 'number') return <span className="text-accent">{data}</span>
   if (typeof data === 'string') {
     const short = data.length > 60 ? data.slice(0, 60) + '…' : data
-    return <span className="text-green-400">"{short}"</span>
+    return <span className="text-emerald-400">"{short}"</span>
   }
   if (Array.isArray(data)) {
-    if (data.length === 0) return <span className="text-slate-400">[]</span>
     return (
       <span>
-        <span className="text-slate-400">[</span>
-        <span className="text-slate-500 text-[10px]"> {data.length} items</span>
-        <span className="text-slate-400">]</span>
+        <span className="text-steel">[</span>
+        <span className="text-[10px] text-steel"> {data.length} items</span>
+        <span className="text-steel">]</span>
       </span>
     )
   }
@@ -39,28 +37,28 @@ function JsonTree({ data, depth = 0 }: { data: unknown; depth?: number }) {
       <span className="block">
         {entries.map(([k, v]) => (
           <span key={k} className="block" style={{ paddingLeft: (depth + 1) * 12 }}>
-            <span className="text-accent-light">"{k}"</span>
-            <span className="text-slate-500">: </span>
+            <span className="text-accent/80">"{k}"</span>
+            <span className="text-steel">: </span>
             <JsonTree data={v} depth={depth + 1} />
           </span>
         ))}
         {Object.keys(data as object).length > 6 && (
-          <span className="block text-slate-500 text-[10px]" style={{ paddingLeft: (depth + 1) * 12 }}>
-            … {Object.keys(data as object).length - 6} more
+          <span className="block text-[10px] text-steel" style={{ paddingLeft: (depth + 1) * 12 }}>
+            … {Object.keys(data as object).length - 6} more fields
           </span>
         )}
       </span>
     )
   }
-  return <span className="text-slate-300">{String(data)}</span>
+  return <span className="text-parch">{String(data)}</span>
 }
 
-function CustomTooltip({ active, payload }: { active?: boolean; payload?: Array<{ value: number; payload: { time: string } }> }) {
+function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{ value: number; payload: { time: string } }> }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-xl">
-      <p className="text-slate-400">{payload[0].payload.time}</p>
-      <p className="font-semibold text-accent-light">{payload[0].value?.toFixed(4)}</p>
+    <div className="card px-3 py-2 text-xs shadow-lift">
+      <p className="text-steel">{payload[0].payload.time}</p>
+      <p className="font-semibold text-accent">{payload[0].value?.toFixed(4)}</p>
     </div>
   )
 }
@@ -75,8 +73,8 @@ export default function LiveMonitor({ records, analysis, lastUpdated, pollInterv
   const chartData = useMemo(() => {
     if (!numericField) return []
     return records
-      .filter(r => typeof r[numericField] === 'number' || !isNaN(Number(r[numericField])))
-      .slice(-60)
+      .filter(r => !isNaN(Number(r[numericField])))
+      .slice(-80)
       .map((r, i) => ({
         i,
         time: new Date(r._collected_at).toLocaleTimeString(),
@@ -86,8 +84,7 @@ export default function LiveMonitor({ records, analysis, lastUpdated, pollInterv
 
   const tableColumns = useMemo(() => {
     if (!records.length) return []
-    const cols = Object.keys(records[0]).filter(k => !k.startsWith('_'))
-    return cols.slice(0, 8)
+    return Object.keys(records[0]).filter(k => !k.startsWith('_')).slice(0, 8)
   }, [records])
 
   const pageRecords = records.slice().reverse().slice(page * pageSize, (page + 1) * pageSize)
@@ -100,7 +97,6 @@ export default function LiveMonitor({ records, analysis, lastUpdated, pollInterv
     return {
       mean: vals.reduce((a, b) => a + b, 0) / vals.length,
       max: Math.max(...vals),
-      min: Math.min(...vals),
       last: vals[vals.length - 1],
     }
   }, [records, numericField])
@@ -108,81 +104,66 @@ export default function LiveMonitor({ records, analysis, lastUpdated, pollInterv
   if (records.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-card">
-          <Wifi className="h-6 w-6 text-accent/50" />
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-[8px] border border-border bg-surface">
+          <Wifi className="h-5 w-5 text-steel" />
         </div>
-        <p className="text-sm font-medium text-slate-300">Waiting for data…</p>
-        <p className="mt-1 text-xs text-slate-600">
-          Connected. First poll in progress.
-        </p>
+        <p className="text-sm font-medium text-parch">Waiting for data…</p>
+        <p className="mt-1 text-[11px] text-steel">Connected. First poll in progress.</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-4">
-      {/* Stats row */}
+    <div className="space-y-3">
+      {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <StatBadge icon={Database} label="Records" value={records.length.toLocaleString()} />
-        <StatBadge
-          icon={Clock}
-          label="Last poll"
-          value={lastUpdated ? formatDistanceToNow(lastUpdated, { addSuffix: true }) : '–'}
-        />
-        <StatBadge icon={RefreshCw} label="Interval" value={`${pollInterval}s`} />
-        {stats && (
-          <StatBadge
-            icon={TrendingUp}
-            label={numericField ?? 'Value'}
-            value={stats.last?.toFixed(4) ?? '–'}
-            sub={`avg ${stats.mean.toFixed(4)}`}
-          />
-        )}
+        <StatPill icon={Database} label="Records"   value={records.length.toLocaleString()} />
+        <StatPill icon={Clock}    label="Last poll"  value={lastUpdated ? formatDistanceToNow(lastUpdated, { addSuffix: true }) : '–'} />
+        <StatPill icon={RefreshCw} label="Interval" value={`${pollInterval}s`} />
+        {stats
+          ? <StatPill icon={TrendingUp} label={numericField ?? 'Value'} value={stats.last?.toFixed(4) ?? '–'} sub={`avg ${stats.mean.toFixed(3)}`} />
+          : <StatPill icon={TrendingUp} label="Target" value="detecting…" />
+        }
       </div>
 
       {/* View toggle */}
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500">{records.length} records collected</p>
-        <div className="flex rounded-lg border border-border bg-card p-0.5">
+        <span className="text-[11px] text-steel">{records.length} records collected</span>
+        <div className="flex rounded-[6px] border border-border bg-surface p-0.5">
           {([
-            { mode: 'table' as ViewMode, icon: Table, label: 'Table' },
-            { mode: 'json' as ViewMode, icon: Code, label: 'JSON' },
+            { mode: 'table' as ViewMode, icon: Table,      label: 'Table' },
+            { mode: 'json'  as ViewMode, icon: Code,       label: 'JSON' },
             { mode: 'chart' as ViewMode, icon: TrendingUp, label: 'Chart' },
           ]).map(({ mode, icon: Icon, label }) => (
             <button
               key={mode}
               onClick={() => setViewMode(mode)}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all ${
+              className={`flex items-center gap-1.5 rounded-[4px] px-2.5 py-1.5 text-[11px] font-medium transition-all ${
                 viewMode === mode
-                  ? 'bg-accent/20 text-accent-light'
-                  : 'text-slate-500 hover:text-slate-300'
+                  ? 'bg-accent/15 text-accent'
+                  : 'text-steel hover:text-parch'
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className="h-3 w-3" />
               {label}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Content area */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
+      {/* Content */}
+      <div className="card overflow-hidden">
         {viewMode === 'table' && (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="w-full text-[11px]">
               <thead>
                 <tr className="border-b border-border">
                   {tableColumns.map(col => (
-                    <th
-                      key={col}
-                      className={`px-3 py-2.5 text-left font-medium text-slate-500 ${
-                        col === analysis?.targetField ? 'text-cyan' : ''
-                      }`}
-                    >
+                    <th key={col} className={`px-3 py-2.5 text-left font-semibold uppercase tracking-widest text-[9px] ${
+                      col === analysis?.targetField ? 'text-accent' : 'text-steel'
+                    }`}>
                       {col}
-                      {col === analysis?.targetField && (
-                        <span className="ml-1 text-[9px] text-cyan/60">target</span>
-                      )}
+                      {col === analysis?.targetField && <span className="ml-1 text-accent/50">↑</span>}
                     </th>
                   ))}
                 </tr>
@@ -191,23 +172,19 @@ export default function LiveMonitor({ records, analysis, lastUpdated, pollInterv
                 {pageRecords.map((record, i) => (
                   <tr
                     key={record._id}
-                    className={`border-b border-border/50 transition-colors hover:bg-card-hover ${
-                      i === 0 && page === 0 ? 'bg-accent/5' : ''
-                    }`}
+                    className={`border-b border-border/40 transition-colors hover:bg-card-hover ${i === 0 && page === 0 ? 'bg-accent/4' : ''}`}
                   >
                     {tableColumns.map(col => {
                       const val = record[col]
                       const isTarget = col === analysis?.targetField
                       return (
-                        <td
-                          key={col}
-                          className={`px-3 py-2 ${isTarget ? 'text-cyan font-mono font-medium' : 'text-slate-400'}`}
-                        >
+                        <td key={col} className={`px-3 py-2 font-mono ${isTarget ? 'text-accent font-semibold' : 'text-parch'}`}>
                           {val === null || val === undefined
-                            ? <span className="text-slate-700">—</span>
+                            ? <span className="text-border">—</span>
                             : typeof val === 'object'
-                            ? <span className="text-slate-600 font-mono">{'{…}'}</span>
-                            : String(val).slice(0, 40)}
+                            ? <span className="text-steel">{'{…}'}</span>
+                            : String(val).slice(0, 40)
+                          }
                         </td>
                       )
                     })}
@@ -216,27 +193,20 @@ export default function LiveMonitor({ records, analysis, lastUpdated, pollInterv
               </tbody>
             </table>
 
-            {/* Pagination */}
             {totalPages > 1 && (
               <div className="flex items-center justify-between border-t border-border px-3 py-2">
-                <p className="text-[10px] text-slate-600">
-                  Page {page + 1} of {totalPages}
-                </p>
+                <span className="text-[10px] text-steel">Page {page + 1} / {totalPages}</span>
                 <div className="flex gap-1">
-                  <button
-                    onClick={() => setPage(p => Math.max(0, p - 1))}
-                    disabled={page === 0}
-                    className="rounded px-2 py-1 text-[10px] text-slate-500 disabled:opacity-40 hover:text-slate-300"
-                  >
-                    Prev
-                  </button>
-                  <button
-                    onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
-                    disabled={page === totalPages - 1}
-                    className="rounded px-2 py-1 text-[10px] text-slate-500 disabled:opacity-40 hover:text-slate-300"
-                  >
-                    Next
-                  </button>
+                  {['Prev', 'Next'].map((label, idx) => (
+                    <button
+                      key={label}
+                      onClick={() => setPage(p => p + (idx === 0 ? -1 : 1))}
+                      disabled={idx === 0 ? page === 0 : page === totalPages - 1}
+                      className="rounded-[4px] px-2 py-1 text-[10px] text-steel disabled:opacity-30 hover:text-parch"
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
@@ -244,10 +214,10 @@ export default function LiveMonitor({ records, analysis, lastUpdated, pollInterv
         )}
 
         {viewMode === 'json' && (
-          <div className="max-h-[400px] overflow-y-auto p-4 font-mono text-xs">
-            {pageRecords.slice(0, 5).map((record) => (
-              <div key={record._id} className="mb-3 rounded-lg border border-border/50 bg-surface p-3">
-                <span className="text-slate-600 text-[10px] mb-1 block">
+          <div className="max-h-[400px] overflow-y-auto p-4 font-mono text-[11px]">
+            {pageRecords.slice(0, 5).map(record => (
+              <div key={record._id} className="mb-3 rounded-[6px] border border-border bg-surface p-3">
+                <span className="mb-1 block text-[9px] text-steel">
                   {new Date(record._collected_at).toLocaleTimeString()}
                 </span>
                 <JsonTree data={record} />
@@ -260,41 +230,41 @@ export default function LiveMonitor({ records, analysis, lastUpdated, pollInterv
           <div className="p-4">
             {chartData.length > 1 ? (
               <>
-                <p className="mb-3 text-xs text-slate-500">
-                  {numericField ? `${numericField} over time` : 'No numeric field detected'}
+                <p className="mb-3 text-[11px] text-steel">
+                  {numericField ? `${numericField} over time (last ${chartData.length} records)` : 'No numeric field'}
                 </p>
                 <ResponsiveContainer width="100%" height={220}>
                   <LineChart data={chartData}>
-                    <CartesianGrid stroke="#1c1c35" strokeDasharray="3 3" />
+                    <CartesianGrid stroke="#3d3a39" strokeDasharray="3 3" strokeOpacity={0.4} />
                     <XAxis
                       dataKey="time"
-                      tick={{ fill: '#475569', fontSize: 9 }}
+                      tick={{ fill: '#8b949e', fontSize: 9 }}
                       tickLine={false}
-                      axisLine={{ stroke: '#1c1c35' }}
+                      axisLine={{ stroke: '#3d3a39' }}
                     />
                     <YAxis
-                      tick={{ fill: '#475569', fontSize: 9 }}
+                      tick={{ fill: '#8b949e', fontSize: 9 }}
                       tickLine={false}
-                      axisLine={{ stroke: '#1c1c35' }}
+                      axisLine={{ stroke: '#3d3a39' }}
                       width={60}
                     />
-                    <Tooltip content={<CustomTooltip />} />
+                    <Tooltip content={<ChartTooltip />} />
                     <Line
                       type="monotone"
                       dataKey="value"
-                      stroke="#8b5cf6"
-                      strokeWidth={2}
+                      stroke="#00d992"
+                      strokeWidth={1.5}
                       dot={false}
-                      activeDot={{ r: 4, fill: '#8b5cf6' }}
+                      activeDot={{ r: 4, fill: '#00d992', strokeWidth: 0 }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
               </>
             ) : (
-              <p className="py-8 text-center text-xs text-slate-600">
+              <p className="py-8 text-center text-[11px] text-steel">
                 {numericField
-                  ? `Collecting more data points… (${chartData.length} so far)`
-                  : 'No numeric field detected for charting. Add a Groq API key for better detection.'}
+                  ? `Collecting data points… (${chartData.length} so far)`
+                  : 'No numeric target field detected. Add a Groq API key for smarter detection.'}
               </p>
             )}
           </div>
@@ -304,24 +274,19 @@ export default function LiveMonitor({ records, analysis, lastUpdated, pollInterv
   )
 }
 
-function StatBadge({
-  icon: Icon,
-  label,
-  value,
-  sub,
+function StatPill({
+  icon: Icon, label, value, sub,
 }: {
   icon: React.ComponentType<{ className?: string }>
-  label: string
-  value: string
-  sub?: string
+  label: string; value: string; sub?: string
 }) {
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5">
+    <div className="flex items-center gap-2.5 rounded-[8px] border border-border bg-surface px-3 py-2.5 shadow-inner">
       <Icon className="h-4 w-4 shrink-0 text-accent/60" />
       <div className="min-w-0">
-        <p className="text-[10px] text-slate-600 uppercase tracking-wider">{label}</p>
-        <p className="truncate text-sm font-semibold text-slate-200">{value}</p>
-        {sub && <p className="text-[10px] text-slate-600">{sub}</p>}
+        <p className="text-[9px] font-semibold uppercase tracking-widest text-steel">{label}</p>
+        <p className="truncate font-mono text-xs font-semibold text-snow">{value}</p>
+        {sub && <p className="text-[10px] font-mono text-steel">{sub}</p>}
       </div>
     </div>
   )

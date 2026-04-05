@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Copy, CheckCircle, Download, ExternalLink, Code2, X } from 'lucide-react'
+import { Copy, CheckCircle, Download, ExternalLink, Terminal, X } from 'lucide-react'
 import type { GeneratedScript } from '@/types'
 
 interface Props {
@@ -10,69 +10,69 @@ interface Props {
 }
 
 const TEMPLATE_LABELS = {
-  anomaly: 'Anomaly Detection',
-  sentiment: 'Sentiment Analysis',
+  anomaly:    'Anomaly Detection',
+  sentiment:  'Sentiment Analysis',
   timeseries: 'Time Series Forecast',
 }
 
-const TEMPLATE_COLORS = {
-  anomaly: 'text-red-400',
-  sentiment: 'text-yellow-400',
-  timeseries: 'text-cyan',
+const TEMPLATE_COLOR = {
+  anomaly:    'text-red-400',
+  sentiment:  'text-amber-400',
+  timeseries: 'text-accent',
 }
 
-// Simple syntax highlighter using regex
 function HighlightedCode({ code }: { code: string }) {
-  // Split into lines and apply basic highlighting
   const lines = code.split('\n')
 
-  function tokenizeLine(line: string) {
-    // Comments
+  function tokenize(line: string): React.ReactNode {
     if (line.trimStart().startsWith('#')) {
-      return <span className="text-slate-500">{line}</span>
+      return <span className="text-steel italic">{line}</span>
     }
-    // Apply simple replacements
-    const tokens: React.ReactNode[] = []
-    let rest = line
+    const kws = /\b(import|from|as|def|class|if|else|elif|for|in|while|try|except|return|True|False|None|and|or|not|with|is|lambda|yield|raise|pass|break|continue)\b/g
+    const strs = /("""[\s\S]*?"""|'''[\s\S]*?'''|"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*')/g
+    const nums = /\b(\d+\.?\d*)\b/g
+    const builtins = /\b(print|len|range|list|dict|str|int|float|bool|type|isinstance|enumerate|zip|map|sorted|set|any|all|max|min|sum)\b/g
 
-    // Keywords
-    const keywordRe = /\b(import|from|as|def|class|if|else|elif|for|in|while|try|except|return|True|False|None|and|or|not|with|is|lambda|yield|raise|pass|break|continue|global|nonlocal)\b/g
-    rest = rest.replace(keywordRe, m => `__KW__${m}__KW__`)
-    // Strings
-    rest = rest.replace(/("""[\s\S]*?"""|'''[\s\S]*?'''|"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*')/g, m => `__STR__${m}__STR__`)
-    // Numbers
-    rest = rest.replace(/\b(\d+\.?\d*)\b/g, m => `__NUM__${m}__NUM__`)
-    // Builtins / functions
-    rest = rest.replace(/\b(print|len|range|list|dict|str|int|float|bool|type|isinstance|enumerate|zip|map|filter|sorted|set|tuple|any|all|max|min|sum|abs|round|open|super|self)\b/g, m => `__BUILTIN__${m}__BUILTIN__`)
+    // Replace markers
+    let s = line
+    s = s.replace(kws, m => `‹KW›${m}‹/KW›`)
+    s = s.replace(strs, m => `‹STR›${m}‹/STR›`)
+    s = s.replace(nums, m => `‹NUM›${m}‹/NUM›`)
+    s = s.replace(builtins, m => `‹BI›${m}‹/BI›`)
 
-    // Split on markers and render
-    const parts = rest.split(/(__KW__|__STR__|__NUM__|__BUILTIN__)/)
+    const parts = s.split(/(‹KW›|‹\/KW›|‹STR›|‹\/STR›|‹NUM›|‹\/NUM›|‹BI›|‹\/BI›)/)
+    const nodes: React.ReactNode[] = []
     let type = 'default'
-    for (const part of parts) {
-      if (part === '__KW__') { type = 'kw'; continue }
-      if (part === '__STR__') { type = 'str'; continue }
-      if (part === '__NUM__') { type = 'num'; continue }
-      if (part === '__BUILTIN__') { type = 'bi'; continue }
-      if (!part) continue
-      if (type === 'kw') tokens.push(<span key={tokens.length} className="text-accent-light">{part}</span>)
-      else if (type === 'str') tokens.push(<span key={tokens.length} className="text-green-400">{part}</span>)
-      else if (type === 'num') tokens.push(<span key={tokens.length} className="text-cyan">{part}</span>)
-      else if (type === 'bi') tokens.push(<span key={tokens.length} className="text-amber-400">{part}</span>)
-      else tokens.push(<span key={tokens.length} className="text-slate-300">{part}</span>)
-      type = 'default'
+    for (const p of parts) {
+      if (p === '‹KW›')  { type = 'kw';  continue }
+      if (p === '‹/KW›') { type = 'def'; continue }
+      if (p === '‹STR›') { type = 'str'; continue }
+      if (p === '‹/STR›'){ type = 'def'; continue }
+      if (p === '‹NUM›') { type = 'num'; continue }
+      if (p === '‹/NUM›'){ type = 'def'; continue }
+      if (p === '‹BI›')  { type = 'bi';  continue }
+      if (p === '‹/BI›') { type = 'def'; continue }
+      if (!p) continue
+      const cls =
+        type === 'kw'  ? 'text-accent' :
+        type === 'str' ? 'text-emerald-400/80' :
+        type === 'num' ? 'text-amber-400' :
+        type === 'bi'  ? 'text-[#2fd6a1]' :
+        'text-parch'
+      nodes.push(<span key={nodes.length} className={cls}>{p}</span>)
     }
-    return <>{tokens}</>
+    return <>{nodes}</>
   }
 
   return (
     <div className="overflow-x-auto">
-      <pre className="p-4 text-xs font-mono leading-5 min-w-max">
+      <pre className="min-w-max p-4 font-mono text-[11px] leading-5">
         {lines.map((line, i) => (
           <div key={i} className="flex">
-            <span className="mr-4 select-none text-right text-slate-700" style={{ minWidth: '2.5rem' }}>
+            <span className="mr-4 min-w-[2.5rem] select-none text-right font-mono text-[9px] text-steel/40">
               {i + 1}
             </span>
-            <span>{tokenizeLine(line)}</span>
+            <span>{tokenize(line)}</span>
           </div>
         ))}
       </pre>
@@ -80,14 +80,9 @@ function HighlightedCode({ code }: { code: string }) {
   )
 }
 
-function encodeAsColabUrl(code: string): string {
-  // Opens a new blank Colab — code is too long to embed in URL, so we guide user to paste
-  return 'https://colab.research.google.com/#create=true'
-}
-
 export default function ScriptOutput({ script, onClose }: Props) {
   const [copied, setCopied] = useState(false)
-  const lineCount = script.code.split('\n').length
+  const lines = script.code.split('\n').length
 
   function copyCode() {
     navigator.clipboard.writeText(script.code).then(() => {
@@ -96,111 +91,82 @@ export default function ScriptOutput({ script, onClose }: Props) {
     })
   }
 
-  function downloadScript() {
+  function downloadPy() {
     const blob = new Blob([script.code], { type: 'text/x-python' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = script.filename
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: script.filename })
     a.click()
-    URL.revokeObjectURL(url)
+    URL.revokeObjectURL(a.href)
   }
 
-  function downloadNotebook() {
-    const notebook = {
-      nbformat: 4,
-      nbformat_minor: 5,
-      metadata: {
-        kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' },
-        language_info: { name: 'python', version: '3.10.0' },
-      },
+  function downloadIpynb() {
+    const nb = {
+      nbformat: 4, nbformat_minor: 5,
+      metadata: { kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' }, language_info: { name: 'python' } },
       cells: [
-        {
-          cell_type: 'markdown',
-          metadata: {},
-          source: [`# RaffleML — ${TEMPLATE_LABELS[script.template]}\n`, `Generated by [RaffleML](https://github.com/genjess/raffleml)`],
-        },
-        {
-          cell_type: 'code',
-          metadata: {},
-          execution_count: null,
-          outputs: [],
-          source: script.code.split('\n').map((l, i, a) => i < a.length - 1 ? l + '\n' : l),
-        },
+        { cell_type: 'markdown', metadata: {}, source: [`# RaffleML — ${TEMPLATE_LABELS[script.template]}`] },
+        { cell_type: 'code', metadata: {}, execution_count: null, outputs: [], source: script.code.split('\n').map((l, i, a) => i < a.length - 1 ? l + '\n' : l) },
       ],
     }
-    const blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = script.filename.replace('.py', '.ipynb')
-    a.click()
-    URL.revokeObjectURL(url)
+    const a = Object.assign(document.createElement('a'), {
+      href: URL.createObjectURL(new Blob([JSON.stringify(nb, null, 2)], { type: 'application/json' })),
+      download: script.filename.replace('.py', '.ipynb'),
+    })
+    a.click(); URL.revokeObjectURL(a.href)
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden animate-slide-up">
+    <div className="card overflow-hidden animate-slide-up">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 ring-1 ring-accent/30">
-            <Code2 className="h-4 w-4 text-accent-light" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-accent/25 bg-accent/8">
+            <Terminal className="h-4 w-4 text-accent" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-slate-200">
+            <p className="text-xs font-semibold text-snow">
               Generated Script
-              <span className={`ml-2 text-xs ${TEMPLATE_COLORS[script.template]}`}>
+              <span className={`ml-2 font-mono text-[11px] ${TEMPLATE_COLOR[script.template]}`}>
                 {TEMPLATE_LABELS[script.template]}
               </span>
             </p>
-            <p className="text-[10px] text-slate-500">
-              {script.filename} · {lineCount} lines
-            </p>
+            <p className="font-mono text-[10px] text-steel">{script.filename} · {lines} lines</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Copy */}
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={copyCode}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ring-1 transition-all ${
+            className={`flex items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[11px] font-semibold transition-all ${
               copied
-                ? 'bg-green-500/15 text-green-400 ring-green-500/30'
-                : 'bg-card text-slate-300 ring-border hover:ring-accent/50 hover:text-white'
+                ? 'border-accent/40 bg-accent/10 text-accent'
+                : 'btn-ghost'
             }`}
           >
-            {copied ? (
-              <CheckCircle className="h-3.5 w-3.5" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" />
-            )}
+            {copied ? <CheckCircle className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? 'Copied!' : 'Copy'}
           </button>
 
-          {/* Download .py */}
           <button
-            onClick={downloadScript}
-            className="flex items-center gap-1.5 rounded-lg bg-card px-3 py-1.5 text-xs font-medium text-slate-300 ring-1 ring-border transition-all hover:ring-accent/50 hover:text-white"
+            onClick={downloadPy}
+            className="btn-ghost flex items-center gap-1.5 rounded-[6px] border border-border px-3 py-1.5 text-[11px] font-semibold"
           >
             <Download className="h-3.5 w-3.5" />
             .py
           </button>
 
-          {/* Download .ipynb */}
           <button
-            onClick={downloadNotebook}
-            className="flex items-center gap-1.5 rounded-lg bg-accent/15 px-3 py-1.5 text-xs font-medium text-accent-light ring-1 ring-accent/30 transition-all hover:bg-accent/25"
+            onClick={downloadIpynb}
+            className="flex items-center gap-1.5 rounded-[6px] border border-accent/30 bg-accent/8 px-3 py-1.5 text-[11px] font-semibold text-accent transition-all hover:bg-accent/15"
           >
             <Download className="h-3.5 w-3.5" />
             .ipynb
           </button>
 
-          {/* Open Colab */}
           <a
-            href={encodeAsColabUrl(script.code)}
+            href="https://colab.research.google.com/#create=true"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-lg bg-[#F9AB00]/10 px-3 py-1.5 text-xs font-medium text-[#F9AB00] ring-1 ring-[#F9AB00]/30 transition-all hover:bg-[#F9AB00]/20"
+            className="flex items-center gap-1.5 rounded-[6px] border border-[#F9AB00]/30 bg-[#F9AB00]/8 px-3 py-1.5 text-[11px] font-semibold text-[#F9AB00] transition-all hover:bg-[#F9AB00]/15"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             Open Colab
@@ -209,7 +175,7 @@ export default function ScriptOutput({ script, onClose }: Props) {
           {onClose && (
             <button
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-600 transition-colors hover:text-slate-300"
+              className="rounded-[6px] p-1.5 text-steel transition-colors hover:text-parch"
             >
               <X className="h-4 w-4" />
             </button>
@@ -218,16 +184,15 @@ export default function ScriptOutput({ script, onClose }: Props) {
       </div>
 
       {/* Colab tip */}
-      <div className="flex items-center gap-2 border-b border-border bg-[#F9AB00]/5 px-5 py-2.5">
-        <span className="text-[10px] text-[#F9AB00]/70">
-          💡 <strong className="text-[#F9AB00]">Colab tip:</strong> Click "Open Colab", then press{' '}
-          <kbd className="rounded bg-[#F9AB00]/15 px-1 py-0.5 font-mono">Ctrl+V</kbd> to paste the copied script,
-          or download the <strong>.ipynb</strong> file and open it directly in Colab via File → Upload notebook.
-        </span>
+      <div className="border-b border-border bg-[#F9AB00]/5 px-5 py-2">
+        <p className="text-[10px] text-[#F9AB00]/70">
+          <strong className="text-[#F9AB00]">Colab:</strong> Copy script → Open Colab → New notebook → paste.
+          Or download <strong>.ipynb</strong> → Colab File → Upload notebook.
+        </p>
       </div>
 
       {/* Code */}
-      <div className="max-h-[520px] overflow-y-auto bg-[#0d1117]">
+      <div className="max-h-[540px] overflow-y-auto bg-bg">
         <HighlightedCode code={script.code} />
       </div>
     </div>

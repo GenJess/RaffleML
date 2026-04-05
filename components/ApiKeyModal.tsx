@@ -25,7 +25,7 @@ const KEY_CONFIGS: KeyConfig[] = [
     id: 'groq',
     label: 'Groq API Key',
     placeholder: 'gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-    hint: 'Powers AI data analysis. Free tier: 14,400 req/day with llama3-8b-8192.',
+    hint: 'Powers the AI analysis layer. Free tier: 14,400 req/day with llama3-8b-8192.',
     link: 'https://console.groq.com/keys',
     linkLabel: 'console.groq.com',
     required: true,
@@ -34,7 +34,7 @@ const KEY_CONFIGS: KeyConfig[] = [
     id: 'supabase_url',
     label: 'Supabase URL',
     placeholder: 'https://xxxx.supabase.co',
-    hint: 'Optional. Enables persistent storage across sessions.',
+    hint: 'Optional. Enables persistent cross-session storage.',
     link: 'https://supabase.com',
     linkLabel: 'supabase.com → Project → Settings → API',
     required: false,
@@ -60,18 +60,11 @@ const KEY_CONFIGS: KeyConfig[] = [
 ]
 
 function MaskedInput({
-  value,
-  onChange,
-  placeholder,
-  id,
+  value, onChange, placeholder, id,
 }: {
-  value: string
-  onChange: (v: string) => void
-  placeholder: string
-  id: string
+  value: string; onChange: (v: string) => void; placeholder: string; id: string
 }) {
   const [show, setShow] = useState(false)
-  const isFilled = value.length > 0
 
   return (
     <div className="relative">
@@ -81,14 +74,14 @@ function MaskedInput({
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-border bg-surface py-2.5 pl-3 pr-10 text-xs font-mono text-slate-300 placeholder-slate-700 outline-none transition-all focus:border-accent/50 focus:shadow-[0_0_0_1px_rgba(109,40,217,0.15)]"
+        className="w-full rounded-[6px] border border-border bg-bg py-2.5 pl-3 pr-10 font-mono text-[11px] text-snow placeholder-steel/50 outline-none transition-all focus:border-accent/40 focus:shadow-emerald"
       />
       <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
-        {isFilled && <CheckCircle className="h-3.5 w-3.5 text-green-400" />}
+        {value.length > 0 && <CheckCircle className="h-3.5 w-3.5 text-accent" />}
         <button
           type="button"
           onClick={() => setShow(s => !s)}
-          className="text-slate-600 transition-colors hover:text-slate-300"
+          className="text-steel transition-colors hover:text-parch"
         >
           {show ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
         </button>
@@ -98,14 +91,11 @@ function MaskedInput({
 }
 
 export default function ApiKeyModal({ open, onClose }: Props) {
-  const [keys, setKeys] = useState<ApiKeys>({ groq: '', supabase_url: '', supabase_anon_key: '', huggingface: '' })
+  const [keys, setKeys]   = useState<ApiKeys>({ groq: '', supabase_url: '', supabase_anon_key: '', huggingface: '' })
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
-    if (open) {
-      setKeys(getApiKeys())
-      setSaved(false)
-    }
+    if (open) { setKeys(getApiKeys()); setSaved(false) }
   }, [open])
 
   function updateKey(id: keyof ApiKeys, value: string) {
@@ -116,10 +106,7 @@ export default function ApiKeyModal({ open, onClose }: Props) {
   function handleSave() {
     saveApiKeys(keys)
     setSaved(true)
-    setTimeout(() => {
-      setSaved(false)
-      onClose()
-    }, 1200)
+    setTimeout(() => { setSaved(false); onClose() }, 1200)
   }
 
   function handleClear() {
@@ -134,44 +121,37 @@ export default function ApiKeyModal({ open, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-bg/80 backdrop-blur-sm"
-        onClick={onClose}
-      />
+      <div className="absolute inset-0 bg-bg/85 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative z-10 w-full max-w-lg rounded-2xl border border-border bg-card shadow-2xl animate-fade-in">
+      <div className="card relative z-10 w-full max-w-lg shadow-lift animate-fade-in">
+
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 ring-1 ring-accent/30">
-              <Key className="h-4 w-4 text-accent-light" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-accent/25 bg-accent/8">
+              <Key className="h-4 w-4 text-accent" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-slate-200">API Keys</p>
-              <p className="text-[10px] text-slate-500">
-                Stored locally in your browser · never sent to any server
-              </p>
+              <p className="text-sm font-semibold text-snow">API Keys</p>
+              <p className="text-[10px] text-steel">Stored locally · never sent to any server</p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-600 transition-colors hover:text-slate-300"
-          >
+          <button onClick={onClose} className="rounded-[6px] p-1.5 text-steel transition-colors hover:text-parch">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Keys */}
-        <div className="max-h-[60vh] overflow-y-auto px-6 py-4 space-y-5">
+        {/* Key fields */}
+        <div className="max-h-[60vh] space-y-5 overflow-y-auto px-5 py-4">
           {KEY_CONFIGS.map(cfg => (
             <div key={cfg.id}>
-              <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor={cfg.id} className="text-xs font-medium text-slate-300">
+              <div className="mb-1.5 flex items-center justify-between">
+                <label htmlFor={cfg.id} className="text-[11px] font-semibold text-parch">
                   {cfg.label}
                   {cfg.required && (
-                    <span className="ml-1.5 rounded bg-accent/15 px-1.5 py-0.5 text-[9px] font-semibold text-accent-light">
-                      RECOMMENDED
+                    <span className="ml-2 rounded-full border border-accent/25 bg-accent/8 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-accent">
+                      Recommended
                     </span>
                   )}
                 </label>
@@ -179,7 +159,7 @@ export default function ApiKeyModal({ open, onClose }: Props) {
                   href={cfg.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-[10px] text-slate-600 transition-colors hover:text-accent-light"
+                  className="flex items-center gap-1 text-[10px] text-steel transition-colors hover:text-accent"
                 >
                   <ExternalLink className="h-3 w-3" />
                   {cfg.linkLabel}
@@ -191,44 +171,32 @@ export default function ApiKeyModal({ open, onClose }: Props) {
                 onChange={v => updateKey(cfg.id, v)}
                 placeholder={cfg.placeholder}
               />
-              <p className="mt-1.5 text-[10px] leading-relaxed text-slate-600">{cfg.hint}</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-steel">{cfg.hint}</p>
             </div>
           ))}
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-border px-6 py-4">
+        <div className="flex items-center justify-between border-t border-border px-5 py-3.5">
           <div className="flex items-center gap-3">
             <button
               onClick={handleClear}
-              className="flex items-center gap-1.5 text-xs text-slate-600 transition-colors hover:text-red-400"
+              className="flex items-center gap-1.5 text-[11px] text-steel transition-colors hover:text-red-400"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Clear all
             </button>
-            <span className="text-[10px] text-slate-700">
-              {filledCount}/4 keys set
-            </span>
+            <span className="font-mono text-[10px] text-steel/60">{filledCount}/4</span>
           </div>
           <button
             onClick={handleSave}
-            className={`flex items-center gap-2 rounded-lg px-5 py-2 text-sm font-medium transition-all ${
+            className={`flex items-center gap-2 rounded-[6px] px-5 py-2 text-xs font-semibold transition-all ${
               saved
-                ? 'bg-green-500/15 text-green-400 ring-1 ring-green-500/30'
-                : 'bg-accent text-white hover:bg-accent-light shadow-[0_0_12px_rgba(109,40,217,0.3)]'
+                ? 'border border-accent/30 bg-accent/10 text-accent'
+                : 'btn-primary'
             }`}
           >
-            {saved ? (
-              <>
-                <CheckCircle className="h-4 w-4" />
-                Saved!
-              </>
-            ) : (
-              <>
-                <Save className="h-4 w-4" />
-                Save Keys
-              </>
-            )}
+            {saved ? <><CheckCircle className="h-3.5 w-3.5" /> Saved!</> : <><Save className="h-3.5 w-3.5" /> Save Keys</>}
           </button>
         </div>
       </div>

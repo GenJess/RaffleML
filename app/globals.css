@@ -2,92 +2,141 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
+/* ── VoltAgent Design System ────────────────────────────── */
 :root {
-  --bg: #080813;
-  --card: #0f0f1e;
-  --card-hover: #141428;
-  --border: #1c1c35;
-  --surface: #13131f;
+  --void:    #050507;
+  --carbon:  #0d0d0f;
+  --surface: #101010;
+  --charcoal:#3d3a39;
+  --emerald: #00d992;
+  --mint:    #2fd6a1;
+  --snow:    #f2f2f2;
+  --parch:   #b8b3b0;
+  --steel:   #8b949e;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 
 body {
-  background-color: var(--bg);
-  color: #f1f5f9;
+  background-color: var(--void);
+  color: var(--snow);
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "calt" 1, "rlig" 1;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-::-webkit-scrollbar-thumb {
-  background: #1c1c35;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #2e2e52;
+/* ── Typography ─────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.1;
+  letter-spacing: -0.65px;
 }
 
-/* Selection */
+h1 { font-size: 2.25rem; letter-spacing: -0.9px; line-height: 1.05; }
+h2 { font-size: 1.5rem;  letter-spacing: -0.7px; }
+h3 { font-size: 1.125rem; }
+
+/* ── Scrollbar ──────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: #3d3a39; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #524e4c; }
+
+/* ── Selection ──────────────────────────────────────────── */
 ::selection {
-  background: rgba(109, 40, 217, 0.3);
-  color: #f1f5f9;
+  background: rgba(0, 217, 146, 0.2);
+  color: var(--snow);
 }
 
-/* Focus ring */
+/* ── Focus ──────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid rgba(109, 40, 217, 0.6);
+  outline: 1.5px solid rgba(0, 217, 146, 0.7);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* Gradient text utility */
+/* ── Gradient text ──────────────────────────────────────── */
 .gradient-text {
-  background: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%);
+  background: linear-gradient(135deg, #f2f2f2 0%, #2fd6a1 55%, #00d992 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Noise texture overlay */
-.noise::before {
+/* ── Emerald glow button ────────────────────────────────── */
+.btn-primary {
+  background: var(--emerald);
+  color: var(--void);
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  box-shadow: 0 0 14px rgba(0, 217, 146, 0.22);
+  transition: all 0.15s ease;
+}
+.btn-primary:hover {
+  background: var(--mint);
+  box-shadow: 0 0 22px rgba(0, 217, 146, 0.35);
+}
+.btn-primary:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* ── Ghost button ───────────────────────────────────────── */
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--charcoal);
+  color: var(--parch);
+  transition: all 0.15s ease;
+}
+.btn-ghost:hover {
+  border-color: rgba(0, 217, 146, 0.45);
+  color: var(--snow);
+  background: rgba(0, 217, 146, 0.04);
+}
+
+/* ── Card ───────────────────────────────────────────────── */
+.card {
+  background: var(--carbon);
+  border: 1px solid var(--charcoal);
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(92, 88, 85, 0.18), inset 0 1px 0 rgba(255,255,255,0.03);
+}
+
+/* ── Terminal / code block ──────────────────────────────── */
+.terminal {
+  background: var(--void);
+  border: 1px solid var(--charcoal);
+  border-radius: 8px;
+  font-family: SFMono-Regular, 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+}
+
+/* ── Active status ring ─────────────────────────────────── */
+.status-live {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 0 2px rgba(0, 217, 146, 0.2);
+  position: relative;
+}
+.status-live::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-  pointer-events: none;
-  opacity: 0.3;
+  inset: -4px;
+  border-radius: 50%;
+  background: rgba(0, 217, 146, 0.15);
+  animation: ping 1.8s ease-out infinite;
 }
 
-/* Glow effect for accent elements */
-.glow-accent {
-  box-shadow: 0 0 20px rgba(109, 40, 217, 0.2), 0 0 40px rgba(109, 40, 217, 0.1);
+@keyframes ping {
+  75%, 100% { transform: scale(2); opacity: 0; }
 }
 
-/* Status indicator */
-@keyframes ping-slow {
-  75%, 100% {
-    transform: scale(1.5);
-    opacity: 0;
-  }
-}
-
-.ping-slow {
-  animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+/* ── Dashed blueprint border (VoltAgent accent) ─────────── */
+.border-blueprint {
+  border: 1px dashed rgba(61, 58, 57, 0.6);
 }

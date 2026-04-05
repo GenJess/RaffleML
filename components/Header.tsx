@@ -9,18 +9,19 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-border bg-bg/90 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-14 items-center justify-between">
+
             {/* Logo */}
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/20 ring-1 ring-accent/40">
-                <Activity className="h-4 w-4 text-accent-light" />
+            <div className="flex items-center gap-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-border bg-surface shadow-card">
+                <Activity className="h-4 w-4 text-accent" />
               </div>
-              <span className="text-sm font-semibold tracking-tight text-slate-100">
-                Raffle<span className="text-accent-light">ML</span>
+              <span className="font-heading text-sm font-semibold tracking-tight text-snow">
+                Raffle<span className="text-accent">ML</span>
               </span>
-              <span className="hidden rounded border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-accent-light sm:block">
+              <span className="hidden rounded-full border border-border bg-surface px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-widest text-steel sm:inline-block">
                 Activity Monitor
               </span>
             </div>
@@ -31,19 +32,20 @@ export default function Header() {
                 href="https://github.com/genjess/raffleml"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs text-slate-400 transition-colors hover:bg-card hover:text-slate-200"
+                className="btn-ghost flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-xs"
               >
                 <Github className="h-3.5 w-3.5" />
                 <span className="hidden sm:block">GitHub</span>
               </a>
               <button
                 onClick={() => setKeysOpen(true)}
-                className="flex items-center gap-1.5 rounded-md bg-card px-3 py-1.5 text-xs font-medium text-slate-300 ring-1 ring-border transition-all hover:ring-accent/50 hover:text-white"
+                className="btn-ghost flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-xs font-medium"
               >
-                <Key className="h-3.5 w-3.5 text-accent-light" />
+                <Key className="h-3.5 w-3.5 text-accent" />
                 API Keys
               </button>
             </div>
+
           </div>
         </div>
       </header>
